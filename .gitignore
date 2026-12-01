@@ -1,0 +1,10 @@
+_build/
+target/
+.mooncakes/
+node_modules/
+dist/
+web/moonmarklint.mjs
+web/build-info.json
+web/LICENSE.txt
+web/THIRD-PARTY-NOTICES.txt
+*.log

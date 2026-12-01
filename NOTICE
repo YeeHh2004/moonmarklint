@@ -1,0 +1,23 @@
+MoonMarkLint — Copyright (c) 2026 YeeHh2004 — MIT license.
+
+Rule algorithms, metadata, configuration and fix semantics are adapted from
+DavidAnson/markdownlint 0.42.2, commit
+92992da11c2da77f8c4261378563098f3dc77f80 (MIT, Copyright David Anson).
+https://github.com/DavidAnson/markdownlint/tree/v0.42.2
+The complete upstream license is retained in licenses/markdownlint-MIT.txt.
+Upstream test inputs and provenance are retained with their own license.
+
+Terminal display width behavior is adapted from Sindre Sorhus/string-width
+(MIT, Copyright Sindre Sorhus). See licenses/string-width-MIT.txt.
+Native Unicode property/segmentation data are supplied by the MoonBit ecosystem
+Unicode packages. This is a MoonBit implementation, not a JavaScript wrapper.
+
+Runtime dependencies (resolved by Mooncakes) include:
+- moonbit-community/cmark 0.4.17 (Apache-2.0), CommonMark/GFM parser.
+- moonbitlang/regexp 0.3.7 (Apache-2.0), native regular expression VM.
+- tonyfettes/url 0.3.5 (Apache-2.0), WHATWG URL parser.
+- moonbit-community/unicode-data 0.7.1 (Apache-2.0), Unicode properties.
+- moonbit-community/unicode-segmentation 0.8.1 (Apache-2.0), grapheme boundaries.
+Their transitive dependencies and embedded Unicode data retain their own notices.
+Compiled distributions include the actual resolved dependency LICENSE/NOTICE
+files, as well as the active MoonBit core license and notice.
