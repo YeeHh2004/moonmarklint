@@ -1,0 +1,9 @@
+import {
+  "YeeHh2004/moonmarklint/protocol",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

@@ -6,7 +6,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "serve": "node scripts/serve.mjs"
+    "test:oracle": "node scripts/generate-oracle.mjs --check && node scripts/differential.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "serve": "node scripts/serve.mjs",
+    "lint:sample": "node cli/moonmarklint.mjs README.md"
   },
   "devDependencies": {
     "markdownlint": "0.42.2",
