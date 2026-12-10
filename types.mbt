@@ -1,6 +1,6 @@
 ///|
 /// Lines/columns are one-based; offsets are zero-based UTF-16 code units.
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, ToJson)
 pub(all) struct Position {
   line : Int32
   column : Int32
@@ -34,7 +34,7 @@ pub(all) struct Document {
 
 ///|
 /// A one-line fix. delete_count=-1 removes the complete line and its newline.
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, ToJson)
 pub(all) struct Fix {
   line : Int32
   column : Int32
@@ -44,7 +44,7 @@ pub(all) struct Fix {
 
 ///|
 /// Rule findings retain upstream IDs; a zero length means no explicit range.
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, ToJson)
 pub(all) struct Finding {
   rule : String
   line : Int32
@@ -56,7 +56,7 @@ pub(all) struct Finding {
 }
 
 ///|
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, ToJson)
 pub(all) struct RuleInfo {
   id : String
   aliases : Array[String]
@@ -81,7 +81,7 @@ pub(all) enum LintError {
 }
 
 ///|
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, ToJson)
 pub(all) struct TextEdit {
   offset : Int32
   length : Int32
@@ -95,4 +95,11 @@ pub(all) struct FixResult {
   edits : Array[TextEdit]
   applied : Int32
   skipped : Int32
+}
+
+///|
+#derive(@debug.Debug, ToJson)
+pub(all) struct LintReport {
+  findings : Array[Finding]
+  severities : Map[String, String]
 }

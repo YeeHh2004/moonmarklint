@@ -9,6 +9,10 @@ Upstream test inputs and provenance are retained with their own license.
 
 Terminal display width behavior is adapted from Sindre Sorhus/string-width
 (MIT, Copyright Sindre Sorhus). See licenses/string-width-MIT.txt.
+GFM autolink-literal tokenization behavior is adapted from
+micromark-extension-gfm-autolink-literal 2.1.0 (MIT, Copyright Titus Wormer).
+See licenses/micromark-extension-gfm-autolink-literal-MIT.txt. The runtime does
+not load or delegate parsing to this JavaScript reference package.
 Native Unicode property/segmentation data are supplied by the MoonBit ecosystem
 Unicode packages. This is a MoonBit implementation, not a JavaScript wrapper.
 

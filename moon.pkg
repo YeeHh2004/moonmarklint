@@ -1,11 +1,13 @@
 import {
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
-  "moonbit-community/cmark/cmark" @cmark,
-  "moonbit-community/cmark/cmark_base" @cmark_base,
-  "moonbitlang/regexp" @regexp,
-  "tonyfettes/url" @url,
+  "moonbit-community/cmark/cmark",
+  "moonbit-community/cmark/cmark_base",
+  "moonbit-community/cmark/char" @cmark_char,
+  "moonbitlang/regexp",
+  "tonyfettes/url",
   "moonbitlang/core/cmp",
+  "moonbitlang/core/encoding/utf8",
   "moonbit-community/unicode-data" @ucd,
   "moonbit-community/unicode-segmentation" @segment,
 }

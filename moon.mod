@@ -1,11 +1,19 @@
 name = "YeeHh2004/moonmarklint"
+
 version = "0.1.0"
+
 readme = "README.md"
+
 repository = "https://github.com/YeeHh2004/moonmarklint"
+
 license = "MIT"
-keywords = ["markdown", "lint", "autofix", "commonmark", "documentation"]
+
+keywords = [ "markdown", "lint", "autofix", "commonmark", "documentation" ]
+
 preferred_target = "wasm-gc"
+
 supported_targets = "+js+wasm-gc"
+
 description = "Native Markdown style rules, precise diagnostics and guarded autofixes for MoonBit"
 
 import {
