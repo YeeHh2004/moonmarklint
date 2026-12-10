@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/DavidAnson/markdownlint",
+  "tag": "v0.42.2",
+  "commit": "92992da11c2da77f8c4261378563098f3dc77f80",
+  "archive_url": "https://codeload.github.com/DavidAnson/markdownlint/zip/92992da11c2da77f8c4261378563098f3dc77f80",
+  "archive_sha256": "7c80496d2d02b7e9f943355824bf05041fcdd46e399cc16367345301e4cb4a5e",
+  "license": "MIT",
+  "scope": "Full original tagged source/docs/test corpus; research/reference only."
+}

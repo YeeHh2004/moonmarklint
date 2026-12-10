@@ -1,0 +1,114 @@
+// @ts-check
+
+import test from "node:test";
+import parseConfiguration from "../lib/parse-configuration.mjs";
+
+const testObject = {
+  "string": "text",
+  "number": 10,
+  "object": {
+    "property": "value"
+  },
+  "array": [ 1, 2, 3 ]
+};
+const successfulTestObjectResult = {
+  "config": testObject,
+  "message": null
+};
+const successfulParser = () => testObject;
+const failingParser = () => {
+  throw new Error("failingParser");
+};
+
+test.suite(import.meta.url.replace(/^.*?\/(?<name>[^/]*)$/u, "$<name>"), () => {
+
+  test("json object, default parser", (t) => {
+    t.plan(1);
+    const actual = parseConfiguration("name", JSON.stringify(testObject));
+    t.assert.deepEqual(actual, successfulTestObjectResult);
+  });
+
+  test("invalid json, default parser", (t) => {
+    t.plan(1);
+    const actual = parseConfiguration("name", "{");
+    const expected = {
+      "config": null,
+      "message": "Unable to parse 'name'; Parser 0: ..."
+    };
+    // Backwards-compatibility for testing Node versions < 22
+    if (actual.message) {
+      actual.message = actual.message.replace(/Parser 0: .*$/, "Parser 0: ...");
+    }
+    t.assert.deepEqual(actual, expected);
+  });
+
+  test("parser gets passed content", (t) => {
+    t.plan(2);
+    const content = "content";
+    const parser = (/** @type {string} */ text) => {
+      t.assert.equal(text, content);
+      return {};
+    };
+    const actual = parseConfiguration("name", content, [ parser ]);
+    const expected = {
+      "config": {},
+      "message": null
+    };
+    t.assert.deepEqual(actual, expected);
+  });
+
+  test("parser returns undefined/null/number/string/array", (t) => {
+    t.plan(5);
+    const expected = {
+      "config": {},
+      "message": null
+    };
+    const testCases = [ undefined, null, 10, "string", [] ];
+    for (const testCase of testCases) {
+      /** @type {import("../lib/markdownlint.mjs").ConfigurationParser} */
+      const parser =
+        // @ts-ignore
+        () => testCase;
+      const actual = parseConfiguration("name", "content", [ parser ]);
+      t.assert.deepEqual(actual, expected);
+    }
+  });
+
+  test("custom parsers, successful/failing", (t) => {
+    t.plan(1);
+    const actual = parseConfiguration("name", "", [ successfulParser, failingParser ]);
+    t.assert.deepEqual(actual, successfulTestObjectResult);
+  });
+
+  test("custom parsers, failing/successful", (t) => {
+    t.plan(1);
+    const actual = parseConfiguration("name", "", [ failingParser, successfulParser ]);
+    t.assert.deepEqual(actual, successfulTestObjectResult);
+  });
+
+  test("custom parsers, failing/successful(undefined)", (t) => {
+    t.plan(1);
+    const actual = parseConfiguration(
+      "name",
+      "",
+      // @ts-ignore
+      [ failingParser, () => undefined ]
+    );
+    const expected = {
+      "config": {},
+      "message": null
+    };
+    t.assert.deepEqual(actual, expected);
+  });
+
+  test("custom parsers, failing/failing", (t) => {
+    t.plan(1);
+    const actual = parseConfiguration("name", "", [ failingParser, failingParser ]);
+    const expected = {
+      "config": null,
+      "message": "Unable to parse 'name'; Parser 0: failingParser; Parser 1: failingParser"
+    };
+    t.assert.deepEqual(actual, expected);
+  });
+
+});
