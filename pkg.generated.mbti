@@ -1,0 +1,117 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "YeeHh2004/moonmarklint"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn apply_edits(String, Array[TextEdit], expected_source? : String) -> Result[String, LintError]
+
+pub fn apply_fixes(String, Array[Finding]) -> Result[FixResult, LintError]
+
+pub fn lint(String, config? : @json.Json, custom_rules? : Array[Rule], no_inline_config? : Bool) -> Result[Array[Finding], LintError]
+
+pub fn lint_report(String, config? : @json.Json, custom_rules? : Array[Rule], no_inline_config? : Bool) -> Result[LintReport, LintError]
+
+pub fn parse(String) -> Document
+
+pub fn rules() -> Array[RuleInfo]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct Document {
+  source : String
+  lines : Array[String]
+  line_offsets : Array[Int32]
+  tokens : Array[Token]
+  flat_tokens : Array[Token]
+  front_matter_lines : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Finding {
+  rule : String
+  line : Int32
+  column : Int32
+  length : Int32
+  detail : String?
+  context : String?
+  fix : Fix?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Fix {
+  line : Int32
+  column : Int32
+  delete_count : Int32
+  insert_text : String
+}
+
+#derive(@debug.Debug)
+pub(all) struct FixResult {
+  source : String
+  edits : Array[TextEdit]
+  applied : Int32
+  skipped : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LintError {
+  InvalidConfig(String)
+  InvalidInput(String)
+  InvalidFinding(String)
+  InvalidFix(String)
+  Conflict(String)
+}
+
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct LintReport {
+  findings : Array[Finding]
+  severities : Map[String, String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Position {
+  line : Int32
+  column : Int32
+  offset : Int32
+}
+
+pub(all) struct Rule {
+  info : RuleInfo
+  check : (Document, @json.Json) -> Array[Finding]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct RuleInfo {
+  id : String
+  aliases : Array[String]
+  tags : Array[String]
+  description : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct TextEdit {
+  offset : Int32
+  length : Int32
+  content : String
+}
+
+#derive(@debug.Debug)
+pub(all) struct Token {
+  id : Int32
+  parent_id : Int32
+  kind : String
+  text : String
+  start : Position
+  end : Position
+  children : Array[Token]
+}
+
+// Type aliases
+
+// Traits
