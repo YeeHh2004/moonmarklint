@@ -1,0 +1,6 @@
+import {
+  "YeeHh2004/moonmarklint" @lint,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
