@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Run native MoonBit Markdown diagnostics and guarded fixes locally in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <title>MoonMarkLint · Markdown workbench</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="mark" aria-hidden="true">M<span>↗</span></span><strong>MoonMarkLint</strong><span class="badge">WORKBENCH</span></a><nav aria-label="Project"><a href="https://github.com/YeeHh2004/moonmarklint#readme">Documentation ↗</a><a href="https://github.com/YeeHh2004/moonmarklint">GitHub ↗</a></nav></header>
+  <main>
+    <section class="intro"><p class="eyebrow">BUILT WITH MOONBIT</p><h1>Better Markdown.<br><span>One clear fix at a time.</span></h1><p>Find style and accessibility issues, inspect precise locations, and apply guarded fixes. Processing stays in this browser.</p></section>
+    <section class="workbench" aria-label="Markdown lint workbench">
+      <div class="toolbar"><div class="tabs"><span class="active">Markdown editor</span><span class="local"><i></i> Local processing</span></div><div class="actions"><input id="file" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden><button id="open" class="quiet">Open file</button><button id="sample" class="quiet">Load example</button></div></div>
+      <div class="panes">
+        <section class="editor-pane"><div class="pane-heading"><label for="source">SOURCE</label><span id="line-count">0 lines</span></div><textarea id="source" spellcheck="false" aria-describedby="editor-help" wrap="off"></textarea><p id="editor-help" class="sr-only">Markdown source. Use Check to refresh diagnostics. Choose an issue to jump to its location.</p><div class="editor-footer"><span>UTF-16 positions · Markdown</span><span id="engine-state" role="status">Loading engine…</span></div></section>
+        <section class="results-pane"><div class="pane-heading"><span>DIAGNOSTICS</span><span id="count" class="count">—</span></div><div id="result-state" role="status" aria-live="polite">Preparing the native MoonBit engine…</div><ol id="findings" aria-label="Diagnostics"></ol></section>
+      </div>
+      <div class="bottom-bar"><p id="status" aria-live="polite">Your document is never uploaded.</p><div class="actions"><button id="undo" class="quiet" disabled>Undo fix</button><button id="download" class="quiet" disabled>Download</button><button id="check">Check</button><button id="fix" class="primary" disabled>Apply fixes <span aria-hidden="true">↗</span></button></div></div>
+    </section>
+    <details class="configuration"><summary>Rule configuration <span>IDs, aliases, tags & inline controls</span></summary><div><label for="config">JSON configuration</label><textarea id="config" rows="6" spellcheck="false">{
+  "MD013": { "line_length": 100 }
+}</textarea><label class="checkbox"><input id="inline" type="checkbox" checked> Honor markdownlint inline configuration comments</label><p>Choose rule IDs such as <code>MD013</code>, aliases such as <code>line-length</code>, or tags such as <code>headings</code>. Set a rule to <code>false</code> to disable it. Later configuration keys take precedence.</p></div></details>
+    <section class="features" aria-label="Features"><article><span>01 / CONTEXT</span><h2>Markdown aware</h2><p>Native CommonMark and GFM parsing distinguishes code, links, lists, headings and tables.</p></article><article><span>02 / CONTROL</span><h2>Your style, explicitly</h2><p>A frozen markdownlint 0.42.2 target, with rule options, aliases, tags and inline directives.</p></article><article><span>03 / REVIEW</span><h2>Edits you can inspect</h2><p>Overlapping fixes are resolved deterministically. Recheck after fixing, undo, or download your document.</p></article></section>
+    <footer><p>MoonMarkLint · MIT licensed · Native MoonBit engine</p><p id="build">Loading build information…</p></footer>
+  </main><script type="module" src="./app.mjs"></script>
+</body></html>
