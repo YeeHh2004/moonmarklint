@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Set up pinned MoonBit
+        uses: hustcer/setup-moonbit@v1.26
+        with:
+          version: "0.1.20261126"
+          core-version: "0.1.20261126"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install development dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify generated API and formatting
+        shell: bash
+        run: |
+          moon version --all
+          moon info
+          git diff --exit-code -- pkg.generated.mbti
+          moon fmt --check
+      - name: Check and test native engine
+        shell: bash
+        run: |
+          moon check --target js --deny-warn
+          moon check --target wasm-gc --deny-warn
+          moon test --target js --deny-warn
+          moon test --target wasm-gc --deny-warn
+      - name: Run MoonBit examples
+        shell: bash
+        run: |
+          moon run --target js examples/basic
+          moon run --target js examples/fix
+          moon run --target js examples/custom
+          moon run --target wasm-gc examples/basic
+          moon run --target wasm-gc examples/fix
+          moon run --target wasm-gc examples/custom
+      - name: Verify hosts and compatibility oracle
+        shell: bash
+        run: |
+          npm run build
+          npm test
+          npm run test:oracle
+          node scripts/check-consumer.mjs
+          python scripts/check-mooncake.py
+
+  browser:
+    name: Browser workbench
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Set up pinned MoonBit
+        uses: hustcer/setup-moonbit@v1.26
+        with:
+          version: "0.1.20261126"
+          core-version: "0.1.20261126"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Install Chromium
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+      - run: npm run test:browser
+      - name: Preserve the tested Pages site
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-site-${{ github.sha }}
+          path: web
+          if-no-files-found: error
+          retention-days: 7
+

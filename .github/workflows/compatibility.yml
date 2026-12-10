@@ -1,0 +1,43 @@
+name: Latest MoonBit compatibility
+
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Set up latest MoonBit
+        uses: hustcer/setup-moonbit@v1.26
+        with:
+          version: latest
+          core-version: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise the current official toolchain
+        run: |
+          moon version --all
+          moon fmt --check
+          moon check --target js --deny-warn
+          moon check --target wasm-gc --deny-warn
+          moon test --target js --deny-warn
+          moon test --target wasm-gc --deny-warn
+          npm run build
+          npm test
+          npm run test:oracle
+          node scripts/check-consumer.mjs
+
