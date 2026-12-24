@@ -21,6 +21,10 @@ jobs:
           core-version: "1.0.0-rc1+3c0520448"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: moon update
       - name: Validate the exact package
         run: |
           moon fmt --check
@@ -45,5 +49,5 @@ jobs:
           path.write_text(os.environ["MOONCAKES_CREDENTIALS"], encoding="utf-8")
           path.chmod(0o600)
           PY
-          moon publish --deny-warn
+          moon publish
 

@@ -27,12 +27,33 @@ jobs:
           node-version: "24"
           cache: npm
       - name: Set up pinned MoonBit
+        if: runner.os == 'Linux'
         uses: hustcer/setup-moonbit@v1.26
         with:
           version: "1.0.0-rc1+3c0520448"
           core-version: "1.0.0-rc1+3c0520448"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up pinned MoonBit on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = '1.0.0-rc1%2B3c0520448'
+          $install = Join-Path $env:RUNNER_TEMP 'moonbit'
+          $binary = Join-Path $env:RUNNER_TEMP 'moonbit.zip'
+          $core = Join-Path $env:RUNNER_TEMP 'moonbit-core.zip'
+          $hostUrl = 'https://cli.moonbitlang.com'
+          Invoke-WebRequest "$hostUrl/binaries/$version/moonbit-windows-x86_64.zip" -OutFile $binary
+          Invoke-WebRequest "$hostUrl/cores/core-$version.zip" -OutFile $core
+          Expand-Archive -LiteralPath $binary -DestinationPath $install
+          Expand-Archive -LiteralPath $core -DestinationPath (Join-Path $install 'lib')
+          "MOON_HOME=$install" >> $env:GITHUB_ENV
+          (Join-Path $install 'bin') >> $env:GITHUB_PATH
+          $env:MOON_HOME = $install
+          $moon = Join-Path $install 'bin/moon.exe'
+          $coreDir = Join-Path $install 'lib/core'
+          & $moon -C $coreDir bundle --warn-list -a --all
+          & $moon -C $coreDir bundle --warn-list -a --target wasm-gc --quiet
       - name: Provide python3 on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -43,6 +64,7 @@ jobs:
           }
       - name: Install development dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: moon update
       - name: Verify generated API and formatting
         shell: bash
         run: |
@@ -57,6 +79,7 @@ jobs:
           moon check --target wasm-gc --deny-warn
           moon test --target js --deny-warn
           moon test --target wasm-gc --deny-warn
+          moon build --target wasm-gc --release --deny-warn
       - name: Run MoonBit examples
         shell: bash
         run: |
@@ -96,6 +119,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: moon update
       - run: npm run build
       - name: Install Chromium
         run: node node_modules/playwright/cli.js install --with-deps chromium
