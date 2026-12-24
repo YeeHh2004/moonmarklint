@@ -12,7 +12,7 @@ try{
   cpSync(new URL('../examples/consumer/',import.meta.url),consumer,{recursive:true,filter:source=>!/[\\/](_build|\.mooncakes)([\\/]|$)/.test(source)});
   const run=args=>execFileSync('moon',args,{cwd:consumer,encoding:'utf8',stdio:['ignore','pipe','inherit']});
   if(registry){
-    writeFileSync(join(consumer,'moon.mod'),`name = "moonmarklint-examples/consumer"\nversion = "${version}"\n`);
+    writeFileSync(join(consumer,'moon.mod'),`name = "moonmarklint-examples/consumer"\n\nversion = "${version}"\n`);
     run(['add',`YeeHh2004/moonmarklint@${version}`]);run(['build','--target','js']);process.stdout.write(run(['tree']));
     const downloaded=join(consumer,'.mooncakes','YeeHh2004','moonmarklint');
     assert.match(readFileSync(join(downloaded,'moon.mod'),'utf8'),new RegExp(`version\\s*=\\s*"${version.replaceAll('.','\\.')}"`));
