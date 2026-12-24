@@ -38,9 +38,9 @@ function request(op='lint'){
   if(op==='fix')previous=source.value;
 }
 worker.onmessage=({data})=>{
-  if(data.id!==id)return;
   const r=data.result;
   if(r.rules){for(const rule of r.rules)descriptions.set(rule.id,rule.description);ready=true;busy(false);request();return;}
+  if(data.id!==id)return;
   if(r.ok&&typeof r.source==='string'&&r.source!==source.value){source.value=r.source;$('undo').disabled=false;}
   busy(false);render(r);
 };

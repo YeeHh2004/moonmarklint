@@ -18,6 +18,24 @@ try{
   await page.locator('#inline').uncheck();await page.waitForFunction(()=>document.querySelector('#count')?.textContent==='2');check(await page.locator('#count').textContent(),'2','inline switch');
   const download=page.waitForEvent('download');await page.locator('#download').click();check((await download).suggestedFilename(),'document.md','download filename');
   await page.setViewportSize({width:390,height:844});check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile no horizontal overflow');check(errors,[],'no page errors');
+  const early = await browser.newPage();
+  let resumeWorker;
+  const workerMayLoad = new Promise(resolve => { resumeWorker = resolve; });
+  await early.route('**/worker.mjs', async route => {
+    await workerMayLoad;
+    await route.continue();
+  });
+  try {
+    await early.goto(`http://127.0.0.1:${server.address().port}`, {waitUntil:'domcontentloaded'});
+    await early.waitForFunction(() => document.querySelector('#source').value.includes('A better README'));
+    await early.locator('#source').fill('# Early edit\n');
+    resumeWorker();
+    await early.waitForFunction(() => document.querySelector('#count').textContent === '0', undefined, {timeout:5000});
+    check(await early.locator('#source').inputValue(),'# Early edit\n','edits during worker startup');
+  } finally {
+    resumeWorker();
+    await early.close();
+  }
   await mkdir(new URL('../dist/',import.meta.url),{recursive:true});await page.screenshot({path:new URL('../dist/workbench-desktop.png',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'),fullPage:true});
   await writeFile(new URL('../dist/browser-results.json',import.meta.url),JSON.stringify({checks:count,passed:count,engine:'chromium'},null,2)+'\n');console.log(`Browser acceptance: ${count} checks passed.`);
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
