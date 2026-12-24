@@ -2,8 +2,6 @@ name: Publish Mooncakes
 
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -11,8 +9,6 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      MOON_HOME: ${{ runner.temp }}/moon-home
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -21,8 +17,8 @@ jobs:
       - name: Set up pinned MoonBit
         uses: hustcer/setup-moonbit@v1.26
         with:
-          version: "0.1.20261126"
-          core-version: "0.1.20261126"
+          version: "1.0.0-rc1+3c0520448"
+          core-version: "1.0.0-rc1+3c0520448"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Validate the exact package
@@ -35,12 +31,13 @@ jobs:
           moon info
           git diff --exit-code -- pkg.generated.mbti
           python scripts/check-mooncake.py
-      - name: Install isolated Mooncakes credentials
+      - name: Publish from the isolated runner
         env:
           MOONCAKES_CREDENTIALS: ${{ secrets.MOONCAKES_CREDENTIALS }}
         run: |
           test -n "$MOONCAKES_CREDENTIALS"
-          mkdir -p "$MOON_HOME"
+          export MOON_HOME="${MOON_HOME:-$HOME/.moon}"
+          trap 'rm -f "$MOON_HOME/credentials.json"' EXIT
           python - <<'PY'
           import os
           from pathlib import Path
@@ -48,9 +45,5 @@ jobs:
           path.write_text(os.environ["MOONCAKES_CREDENTIALS"], encoding="utf-8")
           path.chmod(0o600)
           PY
-      - name: Publish 0.1.0
-        run: moon publish
-      - name: Remove credentials
-        if: always()
-        run: rm -f "$MOON_HOME/credentials.json"
+          moon publish --deny-warn
 

@@ -29,10 +29,18 @@ jobs:
       - name: Set up pinned MoonBit
         uses: hustcer/setup-moonbit@v1.26
         with:
-          version: "0.1.20261126"
-          core-version: "0.1.20261126"
+          version: "1.0.0-rc1+3c0520448"
+          core-version: "1.0.0-rc1+3c0520448"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Provide python3 on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $python = (Get-Command python.exe).Source
+          if (-not (Test-Path (Join-Path (Split-Path $python) 'python3.exe'))) {
+            Copy-Item -LiteralPath $python -Destination (Join-Path (Split-Path $python) 'python3.exe')
+          }
       - name: Install development dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify generated API and formatting
@@ -83,8 +91,8 @@ jobs:
       - name: Set up pinned MoonBit
         uses: hustcer/setup-moonbit@v1.26
         with:
-          version: "0.1.20261126"
-          core-version: "0.1.20261126"
+          version: "1.0.0-rc1+3c0520448"
+          core-version: "1.0.0-rc1+3c0520448"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm ci --ignore-scripts --no-audit --no-fund

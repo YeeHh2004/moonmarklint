@@ -57,6 +57,8 @@ errors and 2 for configuration or I/O errors.
 
 ## Browser workbench
 
+Open the [hosted workbench](https://yeehh2004.github.io/moonmarklint/) or run it locally:
+
 ```sh
 npm run serve
 ```
@@ -72,6 +74,7 @@ The terminal compatibility target is markdownlint 0.42.2 tag `v0.42.2`, commit
 options, aliases/tags, configuration precedence, inline controls, diagnostics
 and fix semantics. A reproducible oracle derived from the complete upstream test
 corpus contains 501 calls, covers 53/53 rules and records 3,441 findings.
+All 501 diagnostic comparisons and all 501 fix comparisons pass.
 
 ```sh
 npm run test:oracle
