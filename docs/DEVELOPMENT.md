@@ -20,6 +20,13 @@ npm run test:oracle
 `npm run serve` serves `web/` on `127.0.0.1:4173`. A compiled engine is
 required, so run `npm run build` first.
 
+Run `node node_modules/playwright/cli.js install chromium` once for the
+browser suite. To use installed Edge instead, set `BROWSER_CHANNEL=msedge`.
+Run `npm run test:browser` and inspect the results in `dist/`.
+Run `node scripts/check-consumer.mjs` to test the checkout in a fresh workspace.
+After `npm run build`, run `python3 scripts/check-mooncake.py` to inspect
+the package and compare license texts with the web distribution.
+
 To change compatibility behavior, start from the pinned upstream module and its
 tests. Add a small native regression that explains the syntax boundary, then
 regenerate the oracle and inspect the exact difference. Do not edit

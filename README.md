@@ -15,19 +15,61 @@ docs/guide.md:27:1 error MD034 Bare URL used [https://example.com]
 1 file(s), 1 error(s), 1 warning(s)
 ```
 
+## 中文快速验收
+
+[在线工作台](https://yeehh2004.github.io/moonmarklint/) · [Mooncakes 安装页](https://mooncakes.io/docs/YeeHh2004/moonmarklint) · [CI 测试与报告](https://github.com/YeeHh2004/moonmarklint/actions/workflows/ci.yml)
+
+**无需安装即可体验。** 在工作台输入以下两行正文，中间留一个空行：
+
+```markdown
+# Guide
+
+Read https://example.com
+```
+
+点击 **Check**，MD034 会标出第 3 行第 6 列的裸链接。点击诊断可定位原文。
+点击 **Apply fixes** 后，正文变为 `Read <https://example.com>`，问题数归零。
+点击 **Undo fix** 可还原。浏览器在本机处理正文。打开 UTF-8 文件后，直接下载
+会保留原始换行；编辑后按文件的首个换行符导出。
+
+**在 MoonBit 项目中复用。** 运行 `moon add YeeHh2004/moonmarklint`，在
+`moon.pkg` 中按[消费者示例](examples/consumer/moon.pkg)导入，再调用
+`@lint.lint` 和 `@lint.apply_fixes`。解析、诊断与修复都在 MoonBit 中执行。
+可直接运行[自定义规则示例](examples/custom/main.mbt)，定位 TODO 标记并提醒作者补充工单链接。
+
+**复核兼容范围。** 对照 markdownlint 0.42.2 的 53 条有效规则，501 个案例的
+诊断和单轮修复分别通过 501/501。下文列出复现命令和测试范围。
+公开包 0.1.0 与主分支的变更见[验收说明](docs/VALIDATION.md)。
+
 ## Install the library
 
-MoonBit and Python 3 are needed to build the parser dependencies from source.
+Install MoonBit and make Python 3 available as `python3` for dependency builds.
+In a MoonBit module, run:
 
 ```sh
 moon add YeeHh2004/moonmarklint
 ```
 
+In your package's `moon.pkg` (merge these imports with existing ones):
+
 ```moonbit
-let config = @json.parse("{\"default\":false,\"headings\":true,\"MD034\":true}")
-let findings = @lint.lint(markdown, config~).unwrap()
-for finding in findings {
-  println("\{finding.rule} at \{finding.line}:\{finding.column}")
+import {
+  "YeeHh2004/moonmarklint" @lint,
+  "moonbitlang/core/json",
+}
+```
+
+In `main.mbt` of an executable package:
+
+```moonbit
+fn main {
+  let markdown = "# Guide\n\nRead https://example.com\n"
+  let config = @json.parse("{\"default\":false,\"headings\":true,\"MD034\":true}")
+  let findings = @lint.lint(markdown, config~).unwrap()
+  for finding in findings {
+    println("\{finding.rule} at \{finding.line}:\{finding.column}")
+  }
+  println(@lint.apply_fixes(markdown, findings).unwrap().source)
 }
 ```
 
@@ -38,16 +80,20 @@ atomic `apply_edits`. See [the MoonBit API](docs/API.md) and the runnable
 
 ## Use the CLI
 
-Clone a release/source tree, install development dependencies and compile the
-native engine once:
+From a source checkout, use Node.js 22+, Python 3 and MoonBit.
+The release ZIP already contains the compiled engine for the CLI and workbench.
+For a checkout, build it first:
 
 ```sh
+moon update
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
-node cli/moonmarklint.mjs docs/
-node cli/moonmarklint.mjs --fix README.md
-cat README.md | node cli/moonmarklint.mjs --stdin --format json
+node cli/moonmarklint.mjs --help
+echo "Read https://example.com" | node cli/moonmarklint.mjs --stdin --fix
 ```
+
+The last command writes `Read <https://example.com>` to stdout. For a CI
+report without changing files, use `node cli/moonmarklint.mjs --format json docs/`.
 
 `--config path.json` accepts IDs (`MD013`), aliases (`line-length`) and tags
 (`headings`). `--no-inline-config` ignores document control comments. With
@@ -63,7 +109,7 @@ Open the [hosted workbench](https://yeehh2004.github.io/moonmarklint/) or run it
 npm run serve
 ```
 
-Open `http://127.0.0.1:4173`. The browser worker executes the compiled MoonBit
+After building, open `http://127.0.0.1:4173`. The browser worker executes the compiled MoonBit
 engine locally. It can open, diagnose, fix, undo and download Markdown without
 uploading the document.
 

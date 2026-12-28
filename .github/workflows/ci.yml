@@ -95,8 +95,16 @@ jobs:
           npm run build
           npm test
           npm run test:oracle
-          node scripts/check-consumer.mjs
-          python scripts/check-mooncake.py
+      - name: Preserve per-rule comparisons even on a mismatch
+        if: always() && hashFiles('dist/differential-results.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-${{ runner.os }}-${{ github.sha }}
+          path: dist/differential-results.json
+          if-no-files-found: error
+          retention-days: 30
+      - run: node scripts/check-consumer.mjs
+      - run: python scripts/check-mooncake.py
 
   browser:
     name: Browser workbench
@@ -124,6 +132,15 @@ jobs:
       - name: Install Chromium
         run: node node_modules/playwright/cli.js install --with-deps chromium
       - run: npm run test:browser
+      - name: Preserve browser acceptance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ github.sha }}
+          path: |
+            dist/browser-results.json
+            dist/workbench-desktop.png
+          if-no-files-found: error
+          retention-days: 30
       - name: Preserve the tested Pages site
         uses: actions/upload-artifact@v4
         with:
