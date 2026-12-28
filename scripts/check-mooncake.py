@@ -12,9 +12,18 @@ required = {
     "docs/COMPATIBILITY.md", "docs/VALIDATION.md", "docs/DEVELOPMENT.md",
     "docs/SECURITY.md", "docs/SELECTION.md", "docs/PROPOSAL.zh-CN.md",
     "examples/basic/main.mbt", "examples/fix/main.mbt", "examples/custom/main.mbt",
+    "licenses/Unicode-3.0.txt", "licenses/tonyfettes-unicode-Apache-2.0.txt",
+    "licenses/markdownlint-MIT.txt", "licenses/string-width-MIT.txt",
+    "licenses/micromark-extension-gfm-autolink-literal-MIT.txt",
 }
 with zipfile.ZipFile(archive) as package:
     assert package.testzip() is None
+    assert b"UNICODE LICENSE V3" in package.read("licenses/Unicode-3.0.txt")
+    assert b"Apache License" in package.read("licenses/tonyfettes-unicode-Apache-2.0.txt")
+    notices = (root / "web/THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    for name in sorted(required):
+        if name.startswith("licenses/"):
+            assert package.read(name).decode().replace("\r\n", "\n").strip() in notices, name
     names = set(package.namelist())
     assert required <= names, f"Missing files: {required - names}"
     for name in names:

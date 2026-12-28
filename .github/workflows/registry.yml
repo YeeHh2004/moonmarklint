@@ -34,6 +34,7 @@ jobs:
           moon test --target wasm-gc --deny-warn
           moon info
           git diff --exit-code -- pkg.generated.mbti
+          node scripts/build.mjs
           python scripts/check-mooncake.py
       - name: Publish from the isolated runner
         env:
