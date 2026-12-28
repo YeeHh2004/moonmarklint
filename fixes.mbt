@@ -86,6 +86,14 @@ pub fn apply_fixes(
         ) {
         return Err(InvalidFix("fix is outside its source line"))
       }
+      if fix.delete_count >= 0 {
+        let line = lines[fix.line - 1]
+        let start = fix.column - 1
+        if !fix_boundary(line, start) ||
+          !fix_boundary(line, start + fix.delete_count) {
+          return Err(InvalidFix("fix splits a UTF-16 surrogate pair"))
+        }
+      }
       fixes.push(fix)
     }
   }

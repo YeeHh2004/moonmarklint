@@ -17,7 +17,12 @@ let fixed = @lint.apply_fixes(source, findings).unwrap()
 - `lint(source, config?, custom_rules?, no_inline_config?)` returns findings.
 - `lint_report(...)` also returns effective severities by canonical rule ID.
 - `apply_fixes(source, findings)` implements markdownlint fix ordering, duplicate
-  collapse, collision handling and whole-line deletion.
+  collapse, collision handling and whole-line deletion. On the current branch,
+  an edit that would split a UTF-16 surrogate pair returns `InvalidFix` for
+  the entire batch. For example, in `A😀B`, replacing the emoji starts at
+  column 2 and deletes two units. Deleting only one would corrupt the text.
+  Findings use one-based columns and may have a zero-length range at the
+  end of a line, but never past it.
 - `apply_edits(source, edits, expected_source?)` applies an atomic edit batch;
   it rejects overlaps, stale snapshots, bounds errors and surrogate splits.
 

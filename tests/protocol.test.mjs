@@ -43,3 +43,17 @@ test('transport bounds source and request size without returning partial data',(
   const request=' '.repeat(12*1024*1024+1);
   const text=nativeProcess(request);assert.ok(text.length<1024);assert.equal(JSON.parse(text).error.kind,'InvalidInput');
 });
+
+test('external fix batches reject partial emoji without returning edited text',()=>{
+  const result = run({
+    op: 'applyFixes',
+    source: 'A😀B\r\n',
+    findings: [
+      {line:1, fix:{line:1, column:4, delete_count:1, insert_text:'!'}},
+      {line:1, fix:{line:1, column:2, delete_count:1, insert_text:''}}
+    ]
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.error.kind, 'InvalidFix');
+  assert.equal(Object.hasOwn(result, 'source'), false);
+});

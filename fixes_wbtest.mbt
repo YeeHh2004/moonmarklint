@@ -110,3 +110,27 @@ test "initial BOM is excluded from diagnostic columns and preserved by fixes" {
   )
   assert_eq(lint("\u{feff}# Title\n").unwrap().length(), 0)
 }
+
+///|
+test "line fixes cannot split a surrogate pair on either side" {
+  let source = "\u{feff}Title\r\nA😀B\r\n"
+  for (column, count) in [(3, 0), (2, 1), (3, 1)] {
+    let bad = fix_test_finding({
+      line: 2,
+      column,
+      delete_count: count,
+      insert_text: "x",
+    })
+    assert_true(apply_fixes(source, [bad]) is Err(InvalidFix(_)))
+  }
+  let valid = fix_test_finding({
+    line: 2,
+    column: 2,
+    delete_count: 2,
+    insert_text: "中",
+  })
+  assert_eq(
+    apply_fixes(source, [valid]).unwrap().source,
+    "\u{feff}Title\r\nA中B\r\n",
+  )
+}

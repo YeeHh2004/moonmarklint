@@ -81,3 +81,22 @@ test "engine configure file and disabled inline control" {
     1,
   )
 }
+
+///|
+test "custom diagnostics allow end insertions but reject past-end and overflowing ranges" {
+  let config = @json.parse("{\"default\":false,\"TST001\":true}")
+  for (column, length) in [(5, 0), (2, 2147483647), (2147483647, 2)] {
+    let rule = {
+      ..engine_test_rule(),
+      check: fn(_, _) { [finding("TST001", 1, column~, length~)] },
+    }
+    assert_true(
+      lint("abc", config~, custom_rules=[rule]) is Err(InvalidFinding(_)),
+    )
+  }
+  let end_rule = {
+    ..engine_test_rule(),
+    check: fn(_, _) { [finding("TST001", 1, column=4)] },
+  }
+  assert_eq(lint("abc", config~, custom_rules=[end_rule]).unwrap().length(), 1)
+}

@@ -391,10 +391,8 @@ pub fn lint_report(
         f.line > doc.lines.length() ||
         f.column < 1 ||
         f.length < 0 ||
-        (
-          f.length > 0 &&
-          f.column - 1 + f.length > original_lines[f.line - 1].length()
-        ) {
+        f.column - 1 > original_lines[f.line - 1].length() ||
+        f.length > original_lines[f.line - 1].length() - (f.column - 1) {
         return Err(
           InvalidFinding(info.id + ": diagnostic is outside its source line"),
         )
