@@ -4,6 +4,7 @@ import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url)).replaceAll('\\','/');
 const version=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version;
 const workspace=mkdtempSync(join(tmpdir(),'moonmarklint-consumer-')),consumer=join(workspace,'consumer');
@@ -16,8 +17,18 @@ try{
     run(['add',`YeeHh2004/moonmarklint@${version}`]);run(['build','--target','js']);process.stdout.write(run(['tree']));
     const downloaded=join(consumer,'.mooncakes','YeeHh2004','moonmarklint');
     assert.match(readFileSync(join(downloaded,'moon.mod'),'utf8'),new RegExp(`version\\s*=\\s*"${version.replaceAll('.','\\.')}"`));
-    const sourceFiles=readdirSync(root).filter(name=>name.endsWith('.mbt')||name.endsWith('.mbti'));
-    for(const name of sourceFiles){const norm=text=>text.replaceAll('\r\n','\n');assert.equal(norm(readFileSync(join(downloaded,name),'utf8')),norm(readFileSync(join(root,name),'utf8')),`Published source: ${name}`);}
+    // A published version is immutable even when main has newer fixes.
+    const names = dir => readdirSync(dir).filter(name => /\.mbti?$/.test(name)).sort();
+    const digest = (dir, name) => createHash('sha256')
+      .update(readFileSync(join(dir,name),'utf8').replaceAll('\r\n','\n')).digest('hex');
+    const manifest = new URL(`./published-${version}.json`, import.meta.url);
+    const expected = version === '0.1.0'
+      ? JSON.parse(readFileSync(manifest,'utf8')).hashes
+      : Object.fromEntries(names(root).map(name => [name,digest(root,name)]));
+    assert.deepEqual(names(downloaded), Object.keys(expected).sort(), 'Published source inventory');
+    for (const [name, hash] of Object.entries(expected)) {
+      assert.equal(digest(downloaded,name),hash,`Published source: ${name}`);
+    }
   }else writeFileSync(join(workspace,'moon.work'),`members = [\n  ${JSON.stringify(root)},\n  "consumer",\n]\n`);
   run(['fmt','--check']);
   for(const target of ['js','wasm-gc']){

@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "commit": "73de09dec62aa930f2ad06d3f37155698289d854",
+  "hashes": {
+    "block_rule_tests.mbt": "9386234da32325b20c2151deffe01fb441531c82bc36fd529dd422b48c578361",
+    "engine.mbt": "ec4779d25fdbf748ccde90cbc0c91758df2a6ad497a41828fcddf80d76dbceaa",
+    "engine_wbtest.mbt": "ec82d265aa1031aa647764dddd2968b465a75a2a02929b66488639052dfb8a53",
+    "fixes.mbt": "b684c71366d17bf77eb57e3f470dea8c4a6c3c0087584424f744c951d3e622c6",
+    "fixes_wbtest.mbt": "cd5857ae65124c0aa606bbe9cff387393cb67f54abe150304fc4b8ff5c87e787",
+    "helpers.mbt": "2fe1eb2e380d67099f978861db3f805a99994f64a17bc2ffeb5810b8f24094a4",
+    "inline.mbt": "f12a651bdf3d27bdb6773a0373d627030ad79f74de14b110ac5c229556b49b65",
+    "inline_rule_tests.mbt": "84cb5f29b3565e76329ddecffad5d615ee3c0dba2134709f02face4150819aae",
+    "pkg.generated.mbti": "9ba9a1695b2dfa6aa99861ef37be009a05b5d5923e9ac5b475482ffd580d44f2",
+    "registry.mbt": "ad9e47d0867dbc1aed661c78dadd5e2c33c9adf88dca70cb4549a3801f79da80",
+    "rules_block.mbt": "8168f882b52bfa72256c079ae96ea5132c3829e97f7d9816a7c1ab2b9bb2d7fa",
+    "rules_inline.mbt": "d6ba18f48d01568f89f2e52b46e66c335195c819955ceb96e68ff518faa3fc3d",
+    "syntax.mbt": "44fcb2752fc3bd33b402c2badfb3e4571aa41666eaecea483fa0a152b67b7b21",
+    "syntax_autolink.mbt": "047acdb616d73aede42b5ac7ab0eeb2ac9c2221e3a1d88743f235872b42fe5f7",
+    "syntax_prefix.mbt": "45254e798959d14888ada26fbb73b17429da76e76218daf71ea489c43bdbc4bf",
+    "syntax_table.mbt": "6098d8f4403a92a68177ea9a0b25e02336a96a394f3cadfa0fbcd57b7d89330a",
+    "syntax_wbtest.mbt": "7b876a4d3cfdcba420c4e067f1e7237d7ff56d8c16a9c2cb13e2d20ba40ddab8",
+    "types.mbt": "4840a13a146502c7dc26871b67e1a4ac5abe7cb627da0ff9b9aa465e1133a016",
+    "unicode.mbt": "f8f73e89853af497f8fe7c4a449bd655554e02dcfc707abef010470f534bd99c",
+    "unicode_wbtest.mbt": "5921e0e25dd66e5bc8410caf611fa128fc6f11b10e2b6a06c505b579264ffccc"
+  }
+}

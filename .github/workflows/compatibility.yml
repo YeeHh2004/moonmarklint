@@ -41,4 +41,6 @@ jobs:
           npm test
           npm run test:oracle
           node scripts/check-consumer.mjs
+      - name: Install the public package and run both backends
+        run: node scripts/check-consumer.mjs --registry
 
