@@ -5,6 +5,9 @@ import {createHash} from 'node:crypto';
 import {homedir} from 'node:os';
 import {join, relative} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
+const {version}=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+const moduleVersion=readFileSync(join(root,'moon.mod'),'utf8').match(/^version\s*=\s*"([^"]+)"\s*$/m)?.[1];
+if(moduleVersion!==version)throw new Error('moon.mod and package.json must have the same version');
 const moonVersion=execFileSync('moon',['version','--all'],{cwd:root,encoding:'utf8'}).trim();
 console.log(moonVersion);
 execFileSync('moon',['build','--target','js','--release','--deny-warn'],{cwd:root,stdio:'inherit'});
@@ -34,6 +37,5 @@ try {
   dirty=!!execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim();
 } catch { /* Source archives need no git executable. */ }
 const sha256=b=>createHash('sha256').update(b).digest('hex');
-const version=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version;
 writeFileSync(join(web,'build-info.json'),JSON.stringify({version,referenceVersion:'0.42.2',moonVersion,sourceCommit,dirty,engineSha256:sha256(readFileSync(join(web,'moonmarklint.mjs'))),noticesSha256:sha256(readFileSync(join(web,'THIRD-PARTY-NOTICES.txt')))},null,2)+'\n');
 console.log('Built native MoonBit engine and resolved dependency notices.');

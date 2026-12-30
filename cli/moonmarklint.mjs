@@ -3,9 +3,11 @@
 import {open,readFile,readdir,lstat,realpath,rename,unlink,chmod} from 'node:fs/promises';
 import {resolve,join,dirname,basename,extname} from 'node:path';
 import {randomBytes} from 'node:crypto';
+import manifest from '../package.json' with {type: 'json'};
+const {version} = manifest;
 const MAX_BYTES=8*1024*1024;
 const ignored=new Set(['.git','.mooncakes','node_modules','_build','target','dist']);
-const help=`MoonMarkLint 0.1.0 — native MoonBit Markdown diagnostics
+const help=`MoonMarkLint ${version} — native MoonBit Markdown diagnostics
 
 Usage: node cli/moonmarklint.mjs [options] FILE_OR_DIRECTORY...
        node cli/moonmarklint.mjs --stdin [--fix] [options]
@@ -96,7 +98,7 @@ async function main() {
     const a=args[i];if(literal){paths.push(a);continue;}
     if(a==='--'){literal=true;continue;}
     if(a==='--help'||a==='-h'){process.stdout.write(help);return;}
-    if(a==='--version'){process.stdout.write('0.1.0\n');return;}
+    if(a==='--version'){process.stdout.write(version+'\n');return;}
     if(a==='--fix'){fix=true;continue;}
     if(a==='--stdin'){stdin=true;continue;}
     if(a==='--rules'){rules=true;continue;}
@@ -134,7 +136,7 @@ async function main() {
     applied+=result.applied||0;reports.push({path,...result});
     if(stdin&&fix&&format==='text') process.stdout.write(result.source);
   }
-  if(format==='json') process.stdout.write(JSON.stringify({version:'0.1.0',files:reports,summary:{files:files.length,errors,warnings,applied}},null,2)+'\n');
+  if(format==='json') process.stdout.write(JSON.stringify({version,files:reports,summary:{files:files.length,errors,warnings,applied}},null,2)+'\n');
   else {
     const output=stdin&&fix?process.stderr:process.stdout;
     for(const r of reports) for(const f of r.findings) {

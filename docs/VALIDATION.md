@@ -4,7 +4,9 @@
 
 Run from the repository root after the [development setup](DEVELOPMENT.md).
 Use `npm run build` before the host tests and package audit. The pinned
-toolchain and OS matrix are in [CI](../.github/workflows/ci.yml).
+compiler is `moonc 1.0.0-rc3+59b6157b9` on Linux and Windows. The
+[CI workflow](../.github/workflows/ci.yml) records `moon version --all`,
+checks, builds and tests both JS and Wasm GC, then exercises Chromium.
 
 | Check | Command | Expected result on this revision |
 | --- | --- | --- |
@@ -13,7 +15,7 @@ toolchain and OS matrix are in [CI](../.github/workflows/ci.yml).
 | Frozen reference | `npm run test:oracle` | 501 matching lint results and 501 matching one-pass fix outputs |
 | Workbench | `npm run test:browser` | 16 Chromium checks |
 | Local library | `node scripts/check-consumer.mjs` | Independent JS and Wasm GC builds and runs |
-| Public library | `node scripts/check-consumer.mjs --registry` | Mooncakes 0.1.0, same two targets |
+| Public library | `node scripts/check-consumer.mjs --registry` | Mooncakes 0.1.1, both targets and matching native sources |
 | Distribution | `python3 scripts/check-mooncake.py` | Package contents, excluded files and bundled licenses checked |
 
 Install the browser with `node node_modules/playwright/cli.js install chromium`.
@@ -29,16 +31,17 @@ Multi-pass convergence is checked separately by the protocol tests. See
 
 ## Published package and current source
 
-The public 0.1.0 library corresponds to [the initial release](https://github.com/YeeHh2004/moonmarklint/commit/73de09d).
-Its root MoonBit sources and generated interface are checked against
-[normalized SHA-256 hashes](../scripts/published-0.1.0.json). The local consumer
-tests the current checkout, including the additional range checks for custom
-diagnostics and line fixes. Browser changes ship via Pages. The public package
-excludes the browser, Node CLI, development scripts and upstream fixtures.
+The acceptance release is **0.1.1**. The registry consumer installs this exact
+version, compares its root MoonBit sources and generated interface with the
+checkout (normalizing line endings), and runs the sample on JS and Wasm GC.
+The local consumer uses the checkout directly. The original 0.1.0 source
+hashes remain in [the historical manifest](../scripts/published-0.1.0.json).
+The Mooncakes library excludes the browser, Node CLI, development scripts
+and upstream fixtures. The workbench is deployed separately via GitHub Pages.
 
 ## Release checks
 
-The release gate runs the following layers on Linux and Windows:
+The release checks cover Linux and Windows, with Chromium on Linux:
 
 1. Format and warning-free checks on JS and Wasm GC.
 2. Native MoonBit unit tests on both targets, including parser positions, rule

@@ -65,7 +65,7 @@ fn request(value : @json.Json) -> @json.Json {
   if op == "rules" {
     return {
       "ok": true,
-      "version": "0.1.0",
+      "version": "0.1.1",
       "referenceVersion": "0.42.2",
       "rules": @json.to_json(@lint.rules()),
     }

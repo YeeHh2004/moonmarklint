@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {process as nativeProcess} from '../web/moonmarklint.mjs';
+import manifest from '../package.json' with {type: 'json'};
 const run=request=>JSON.parse(nativeProcess(JSON.stringify(request)));
 
 test('protocol exposes the frozen rule registry',()=>{
   const result=run({op:'rules'});
+  assert.equal(result.version, manifest.version);
   assert.equal(result.ok,true);assert.equal(result.referenceVersion,'0.42.2');
   assert.equal(result.rules.length,53);assert.equal(new Set(result.rules.map(r=>r.id)).size,53);
   assert.deepEqual(result.rules[0].aliases,['heading-increment']);

@@ -6,7 +6,7 @@ subprocess.run(["moon", "package"], cwd=root, check=True)
 version = re.search(r'^version\s*=\s*"([^"]+)"', (root / "moon.mod").read_text(), re.M)[1]
 archive = root / f"_build/publish/YeeHh2004-moonmarklint-{version}.zip"
 required = {
-    "moon.mod", "moon.pkg", "pkg.generated.mbti", "LICENSE", "NOTICE", "README.md",
+    "moon.mod", "moon.pkg", "pkg.generated.mbti", "LICENSE", "NOTICE", "README.md", "CHANGELOG.md",
     "types.mbt", "syntax.mbt", "inline.mbt", "engine.mbt", "fixes.mbt", "registry.mbt",
     "rules_block.mbt", "rules_inline.mbt", "unicode.mbt", "docs/API.md",
     "docs/COMPATIBILITY.md", "docs/VALIDATION.md", "docs/DEVELOPMENT.md",

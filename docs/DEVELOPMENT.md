@@ -2,7 +2,9 @@
 
 Prerequisites are Git, Node.js 22 or newer, Python 3 available as `python3`, and
 MoonBit. Python is needed by the native CommonMark/Unicode dependency prebuilds.
-The first verified release toolchain is `1.0.0-rc1+3c0520448` (2026-11-26).
+Use `moonc` 1.0.0-rc3 or later. The 0.1.1 release pins
+`1.0.0-rc3+59b6157b9` (2026-12-22) on Linux and Windows; run
+`moon version --all` to confirm which compiler your shell resolves.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund

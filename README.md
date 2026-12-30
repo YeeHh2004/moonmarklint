@@ -32,22 +32,23 @@ Read https://example.com
 点击 **Undo fix** 可还原。浏览器在本机处理正文。打开 UTF-8 文件后，直接下载
 会保留原始换行；编辑后按文件的首个换行符导出。
 
-**在 MoonBit 项目中复用。** 运行 `moon add YeeHh2004/moonmarklint`，在
+**在 MoonBit 项目中复用。** 运行 `moon add YeeHh2004/moonmarklint@0.1.1`，在
 `moon.pkg` 中按[消费者示例](examples/consumer/moon.pkg)导入，再调用
 `@lint.lint` 和 `@lint.apply_fixes`。解析、诊断与修复都在 MoonBit 中执行。
 可直接运行[自定义规则示例](examples/custom/main.mbt)，定位 TODO 标记并提醒作者补充工单链接。
 
 **复核兼容范围。** 对照 markdownlint 0.42.2 的 53 条有效规则，501 个案例的
 诊断和单轮修复分别通过 501/501。下文列出复现命令和测试范围。
-公开包 0.1.0 与主分支的变更见[验收说明](docs/VALIDATION.md)。
+0.1.1 的测试路径与发布核对见[验收说明](docs/VALIDATION.md)和[变更记录](CHANGELOG.md)。
 
 ## Install the library
 
-Install MoonBit and make Python 3 available as `python3` for dependency builds.
+Install MoonBit with `moonc` 1.0.0-rc3 or later and make Python 3 available as
+`python3` for dependency builds.
 In a MoonBit module, run:
 
 ```sh
-moon add YeeHh2004/moonmarklint
+moon add YeeHh2004/moonmarklint@0.1.1
 ```
 
 In your package's `moon.pkg` (merge these imports with existing ones):
@@ -135,8 +136,8 @@ rather than arbitrary JavaScript plugins. See [compatibility](docs/COMPATIBILITY
 ## Build and test
 
 The verified release toolchain is recorded in generated `web/build-info.json`.
-The first supported version is `1.0.0-rc1+3c0520448`; CI also checks the current
-official toolchain every week.
+The pinned release compiler is `1.0.0-rc3+59b6157b9`. CI also checks the
+current official toolchain every week.
 
 ```sh
 moon check --target js --deny-warn
